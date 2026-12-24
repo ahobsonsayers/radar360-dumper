@@ -1,24 +1,24 @@
 # radar360-dumper
 
-Temporary firmware for the GeekMagic Radar 360 (`radar21en`). It serves the stock firmware from the other OTA slot over Wi-Fi so you can download it.
+Temporary firmware for the GeekMagic Radar 360 (`radar21en`) that serves the stock firmware from the other OTA slot over Wi-Fi.
 
-The stock updater writes it to the spare OTA slot. The dumper only reads the stock slot, so your stock firmware is never overwritten. The dumper does not persist. A power cycle boots stock again.
+The stock updater writes it to the spare OTA slot. The dumper only reads the stock slot, so your stock firmware is never overwritten. It does not persist, and a power cycle boots stock again.
 
 ## Build
 
-You need Task, PlatformIO, and Python 3.
+Requires [Task](https://taskfile.dev/), [PlatformIO](https://platformio.org/), and Python 3.
 
 ```bash
 task build
 ```
 
-This writes `radar360-dumper-radar21en.bin`, patched to `project_name=radar21en` and checked before use.
+This compiles the firmware, patches it to `project_name=radar21en`, and checks it. The result is `radar360-dumper-radar21en.bin`.
 
 ## Upload
 
 The radar must be on your Wi-Fi and reachable. Wait about a minute after it boots.
 
-Set `RADAR360_IP` to the radar's IP address:
+Pass the radar's IP address to the upload task:
 
 ```bash
 task upload RADAR360_IP=192.168.1.50
@@ -31,7 +31,7 @@ export RADAR360_IP=192.168.1.50
 task upload
 ```
 
-Manual upload:
+You can also upload manually:
 
 ```bash
 curl -H 'Content-Type: application/octet-stream' \
@@ -51,7 +51,11 @@ The dumper's AP address is `192.168.4.1`. Download the dump:
 task download
 ```
 
-This saves `stock-slot.bin`, the full 5 MiB OTA slot with `0xFF` padding. You can also open http://192.168.4.1/ in a browser or run `curl -o stock-slot.bin http://192.168.4.1/stock.bin`.
+This saves `stock-slot.bin`, the full 5 MiB OTA slot padded with `0xFF`. You can also open http://192.168.4.1/ in a browser or run:
+
+```bash
+curl -o stock-slot.bin http://192.168.4.1/stock.bin
+```
 
 Power cycle the radar when you are done.
 
