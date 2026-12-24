@@ -40,4 +40,6 @@ tasks:
     desc: Download installed firmware
     cmds:
       - mkdir -p dist
-      - "curl -o dist/$INSTALLED_FIRMWARE http://$RADAR360_AP_IP/$INSTALLED_FIRMWARE"
+      - |
+        curl -f -o dist/$INSTALLED_FIRMWARE \
+          http://$RADAR360_AP_IP/$INSTALLED_FIRMWARE
