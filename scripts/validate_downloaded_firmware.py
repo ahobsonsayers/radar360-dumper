@@ -23,13 +23,15 @@ def validate(path: Path) -> None:
     known_hash = KNOWN_IMAGE_SHA256.get(parsed.version)
 
     if known_hash is None:
-        hash_status = "skip"
+        hash_status = "skipped"
     elif known_hash == image_hash:
         hash_status = "match"
     else:
         hash_status = "mismatch"
 
-    print(f"OK: version={parsed.version} valid firmware hash={hash_status}")
+    print("Downloaded firmware validated")
+    print(f"version: {parsed.version}")
+    print(f"hash: {hash_status}")
 
 
 def main() -> None:
