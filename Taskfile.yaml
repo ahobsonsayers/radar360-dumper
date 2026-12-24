@@ -12,13 +12,13 @@ tasks:
       - pio run -e radar360-dumper
       - mkdir -p dist
       - python3 scripts/patch_firmware.py .pio/build/radar360-dumper/firmware.bin dist/$DUMPER_FIRMWARE
-      - python3 scripts/check_patched_firmware.py dist/$DUMPER_FIRMWARE
+      - task: validate-dumper-firmware
       - 'echo "Image size: $(stat -c %s dist/$DUMPER_FIRMWARE) bytes (max 5242880)"'
 
-  check:
+  validate-dumper-firmware:
     desc: Validate the dumper firmware
     cmds:
-      - python3 scripts/check_patched_firmware.py dist/$DUMPER_FIRMWARE
+      - python3 scripts/validate_dumper_firmware.py dist/$DUMPER_FIRMWARE
 
   clean:
     desc: Remove build output
@@ -26,8 +26,10 @@ tasks:
       - pio run -e radar360-dumper -t clean
       - rm -f dist/$DUMPER_FIRMWARE
 
-  upload:
+  upload-dumper-firmware:
     desc: Upload dumper firmware
+    aliases:
+      - upload
     cmds:
       - |
         curl -H "Content-Type: application/octet-stream" \
@@ -36,10 +38,18 @@ tasks:
     env:
       RADAR360_IP: "{{.RADAR360_IP | default .RADAR360_AP_IP}}"
 
-  download:
+  download-installed-firmware:
     desc: Download installed firmware
+    aliases:
+      - download
     cmds:
       - mkdir -p dist
       - |
         curl -f -o dist/$INSTALLED_FIRMWARE \
           http://$RADAR360_AP_IP/$INSTALLED_FIRMWARE
+      - task: validate-downloaded-firmware
+
+  validate-downloaded-firmware:
+    desc: Validate downloaded installed firmware
+    cmds:
+      - python3 scripts/validate_downloaded_firmware.py dist/$INSTALLED_FIRMWARE
