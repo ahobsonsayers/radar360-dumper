@@ -23,7 +23,7 @@ static void handleIndex() {
   }
   String html = "<!doctype html><meta charset=\"utf-8\"><title>Radar360Dumper</title>";
   html += "<h1>Radar 360 stock slot</h1>";
-  html += "<p><a href=\"/stock.bin\">stock-slot.bin</a> (";
+  html += "<p><a href=\"/installed-firmware-radar21en.bin\">installed-firmware-radar21en.bin</a> (";
   html += String((unsigned long)stock->size);
   html += " bytes)</p>";
   html += "<p>Download it, then power cycle the radar to boot stock.</p>";
@@ -38,7 +38,7 @@ static void handleStock() {
 
   server.setContentLength(stock->size);
   server.sendHeader("Content-Disposition",
-                    "attachment; filename=\"stock-slot.bin\"");
+                    "attachment; filename=\"installed-firmware-radar21en.bin\"");
   server.send(200, "application/octet-stream", "");
   server.setContentLength(CONTENT_LENGTH_NOT_SET);
 
@@ -79,7 +79,7 @@ void setup() {
   WiFi.softAP(AP_SSID);
 
   server.on("/", HTTP_GET, handleIndex);
-  server.on("/stock.bin", HTTP_GET, handleStock);
+  server.on("/installed-firmware-radar21en.bin", HTTP_GET, handleStock);
   server.onNotFound([]() { server.send(404, "text/plain", "Not found\n"); });
   server.begin();
 }
