@@ -1,0 +1,38 @@
+version: '3'
+
+vars:
+  BUILT_FIRMWARE: .pio/build/radar360-dumper/firmware.bin
+  PATCHED_FIRMWARE: radar360-dumper-radar21en.bin
+  RADAR360_AP_IP: 192.168.4.1
+
+tasks:
+  build:
+    desc: Build, patch, and check the dumper image
+    cmds:
+      - pio run -e radar360-dumper
+      - python3 scripts/patch_firmware.py {{.BUILT_FIRMWARE}} {{.PATCHED_FIRMWARE}}
+      - python3 scripts/check_patched_firmware.py {{.PATCHED_FIRMWARE}}
+      - 'echo "Image size: $(stat -c %s {{.PATCHED_FIRMWARE}}) bytes (max 5242880)"'
+
+  check:
+    desc: Validate the patched image
+    cmds:
+      - python3 scripts/check_patched_firmware.py {{.PATCHED_FIRMWARE}}
+
+  clean:
+    desc: Remove build output
+    cmds:
+      - pio run -e radar360-dumper -t clean
+      - rm -f {{.PATCHED_FIRMWARE}}
+
+  upload:
+    desc: Upload the dumper to the radar over stock OTA
+    requires:
+      vars: [RADAR360_IP]
+    cmds:
+      - 'curl -H "Content-Type: application/octet-stream" --data-binary @{{.PATCHED_FIRMWARE}} http://{{.RADAR360_IP}}/api/ota'
+
+  download:
+    desc: Download the stock slot from the dumper AP
+    cmds:
+      - 'curl -o stock-slot.bin http://{{.RADAR360_AP_IP}}/stock.bin'
