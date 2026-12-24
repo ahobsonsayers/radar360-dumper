@@ -61,15 +61,13 @@ def main():
     if b[end - 1] != checksum:
         fail(f"checksum 0x{b[end-1]:02x} != expected 0x{checksum:02x}")
 
-    if b[23] == 1:
-        if len(b) != end + 32:
-            fail(f"unexpected size {len(b)}, expected {end + 32}")
-        digest = hashlib.sha256(b[:end]).digest()
-        if b[end : end + 32] != digest:
-            fail("appended SHA-256 mismatch")
-    else:
-        if len(b) != end:
-            fail(f"unexpected size {len(b)}, expected {end}")
+    if b[23] != 1:
+        fail("missing appended SHA-256")
+    if len(b) != end + 32:
+        fail(f"unexpected size {len(b)}, expected {end + 32}")
+    digest = hashlib.sha256(b[:end]).digest()
+    if b[end : end + 32] != digest:
+        fail("appended SHA-256 mismatch")
 
     version = b[APP_DESC_OFFSET + 16 : APP_DESC_OFFSET + 48]
     version = version.split(b"\0", 1)[0].decode(errors="replace")

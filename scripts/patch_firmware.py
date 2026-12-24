@@ -51,13 +51,9 @@ def main():
         raise SystemExit("image too short for checksum")
     b[end - 1] = checksum
 
-    if b[23] == 1:
-        if len(b) < end + 32:
-            raise SystemExit("image too short for appended SHA-256")
-        b[end : end + 32] = hashlib.sha256(b[:end]).digest()
-        b = b[: end + 32]
-    else:
-        b = b[:end]
+    b[23] = 1
+    digest = hashlib.sha256(b[:end]).digest()
+    b = b[:end] + digest
 
     with open(dst, "wb") as f:
         f.write(b)
