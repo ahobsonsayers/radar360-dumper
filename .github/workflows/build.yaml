@@ -1,0 +1,60 @@
+name: Build
+
+on:
+  workflow_call:
+    inputs:
+      commit:
+        description: Branch, tag or commit hash
+        type: string
+        required: true
+      release-name:
+        description: Release tag to attach the firmware to
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
+
+      - name: Setup python
+        uses: actions/setup-python@v7
+        with:
+          python-version: 3.x
+
+      - name: Setup task
+        uses: arduino/setup-task@v2
+        with:
+          repo-token: ${{ github.token }}
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build firmware
+        run: task build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: radar360-dumper
+          path: dist/dumper-firmware-radar21en.bin
+
+      - name: Upload release artifact
+        if: inputs.release-name != ''
+        uses: softprops/action-gh-release@v3
+        with:
+          name: ${{ inputs.release-name }}
+          tag_name: ${{ inputs.release-name }}
+          files: dist/dumper-firmware-radar21en.bin
