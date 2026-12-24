@@ -90,8 +90,7 @@ Testing/
 
 # Ignore certain directories
 __pycache__/
+dist/
 
 # Ignore certain files
 *.py[cod]
-radar360-dumper-radar21en.bin
-stock-*.bin

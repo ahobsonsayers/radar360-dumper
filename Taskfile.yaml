@@ -1,38 +1,41 @@
-version: '3'
+version: "3"
 
-vars:
-  BUILT_FIRMWARE: .pio/build/radar360-dumper/firmware.bin
-  PATCHED_FIRMWARE: radar360-dumper-radar21en.bin
+env:
+  DUMPER_FIRMWARE: dumper-firmware-radar21en.bin
+  INSTALLED_FIRMWARE: installed-firmware-radar21en.bin
   RADAR360_AP_IP: 192.168.4.1
 
 tasks:
   build:
-    desc: Build, patch, and check the dumper image
+    desc: Build the dumper firmware
     cmds:
       - pio run -e radar360-dumper
-      - python3 scripts/patch_firmware.py {{.BUILT_FIRMWARE}} {{.PATCHED_FIRMWARE}}
-      - python3 scripts/check_patched_firmware.py {{.PATCHED_FIRMWARE}}
-      - 'echo "Image size: $(stat -c %s {{.PATCHED_FIRMWARE}}) bytes (max 5242880)"'
+      - mkdir -p dist
+      - python3 scripts/patch_firmware.py .pio/build/radar360-dumper/firmware.bin dist/$DUMPER_FIRMWARE
+      - python3 scripts/check_patched_firmware.py dist/$DUMPER_FIRMWARE
+      - 'echo "Image size: $(stat -c %s dist/$DUMPER_FIRMWARE) bytes (max 5242880)"'
 
   check:
-    desc: Validate the patched image
+    desc: Validate the dumper firmware
     cmds:
-      - python3 scripts/check_patched_firmware.py {{.PATCHED_FIRMWARE}}
+      - python3 scripts/check_patched_firmware.py dist/$DUMPER_FIRMWARE
 
   clean:
     desc: Remove build output
     cmds:
       - pio run -e radar360-dumper -t clean
-      - rm -f {{.PATCHED_FIRMWARE}}
+      - rm -f dist/$DUMPER_FIRMWARE
 
   upload:
-    desc: Upload the dumper to the radar over stock OTA
-    requires:
-      vars: [RADAR360_IP]
+    desc: Upload dumper firmware
     cmds:
-      - 'curl -H "Content-Type: application/octet-stream" --data-binary @{{.PATCHED_FIRMWARE}} http://{{.RADAR360_IP}}/api/ota'
+      - |
+        curl -H "Content-Type: application/octet-stream" \
+          --data-binary @dist/$DUMPER_FIRMWARE \
+          http://${RADAR360_IP:-$RADAR360_AP_IP}/api/ota
 
   download:
-    desc: Download the stock slot from the dumper AP
+    desc: Download installed firmware
     cmds:
-      - 'curl -o stock-slot.bin http://{{.RADAR360_AP_IP}}/stock.bin'
+      - mkdir -p dist
+      - "curl -o dist/$INSTALLED_FIRMWARE http://$RADAR360_AP_IP/$INSTALLED_FIRMWARE"
