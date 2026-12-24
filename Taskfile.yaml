@@ -32,7 +32,9 @@ tasks:
       - |
         curl -H "Content-Type: application/octet-stream" \
           --data-binary @dist/$DUMPER_FIRMWARE \
-          http://${RADAR360_IP:-$RADAR360_AP_IP}/api/ota
+          http://$RADAR360_IP/api/ota
+    env:
+      RADAR360_IP: "{{.RADAR360_IP | default .RADAR360_AP_IP}}"
 
   download:
     desc: Download installed firmware
