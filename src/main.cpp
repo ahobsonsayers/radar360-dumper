@@ -122,6 +122,29 @@ static void panelData(const uint8_t *data, size_t len) {
 
 static uint8_t pixels[360 * 21 * 2];
 
+static void setWindow(int col0, int col1, int row0, int row1) {
+  const uint8_t cols[] = {
+    (uint8_t)(col0 >> 8), (uint8_t)col0,
+    (uint8_t)(col1 >> 8), (uint8_t)col1,
+  };
+  const uint8_t rows[] = {
+    (uint8_t)(row0 >> 8), (uint8_t)row0,
+    (uint8_t)(row1 >> 8), (uint8_t)row1,
+  };
+  panelCmd(0x2A); panelData(cols, sizeof(cols));
+  panelCmd(0x2B); panelData(rows, sizeof(rows));
+  panelCmd(0x2C);
+}
+
+static void clearScreen() {
+  // Panel RAM keeps the previous image across reset, so clear it first.
+  const uint8_t zeros[128] = {};
+  setWindow(0, 359, 0, 359);
+  for (int i = 0; i < 360 * 360 * 2 / (int)sizeof(zeros); i++) {
+    panelData(zeros, sizeof(zeros));
+  }
+}
+
 static void drawStatusLine(const char *text, int y, int scale) {
   const int glyphW = 5 * scale;
   const int glyphH = 7 * scale;
@@ -135,18 +158,7 @@ static void drawStatusLine(const char *text, int y, int scale) {
 
   // Quarter-turn mount: draw upright (x, y) at panel column 359 - y and row x.
   const int col0 = 360 - (y + glyphH);
-  const int row0 = x;
-  const uint8_t cols[] = {
-    (uint8_t)(col0 >> 8), (uint8_t)col0,
-    (uint8_t)((col0 + glyphH - 1) >> 8), (uint8_t)(col0 + glyphH - 1),
-  };
-  const uint8_t rows[] = {
-    (uint8_t)(row0 >> 8), (uint8_t)row0,
-    (uint8_t)((row0 + width - 1) >> 8), (uint8_t)(row0 + width - 1),
-  };
-  panelCmd(0x2A); panelData(cols, sizeof(cols));
-  panelCmd(0x2B); panelData(rows, sizeof(rows));
-  panelCmd(0x2C);
+  setWindow(col0, col0 + glyphH - 1, x, x + width - 1);
 
   for (int pr = 0; pr < width; pr++) {
     int ci = pr / cellW;
@@ -189,6 +201,7 @@ static void showStatus() {
     if (p[1]) delay(p[1]);
     p += 3 + p[2];
   }
+  clearScreen();
 
   static const struct { const char *text; int y; int scale; } lines[] = {
     {"Radar360 Dumper", 133, 3},
