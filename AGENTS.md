@@ -2,10 +2,10 @@
 
 ## Build and checks
 
-- `task build` runs `pio run -e radar360-dumper`, patches `project_name=radar21en` with `scripts/patch_firmware.py`, then validates with `scripts/check_patched_firmware.py`.
+- `task build` runs `pio run -e radar360-dumper`, patches `project_name=radar21en` with `scripts/patch_firmware.py`, then validates with `scripts/validate_dumper_firmware.py`.
 - Upload only the patched `dist/dumper-firmware-radar21en.bin`. The stock updater rejects `.pio/build/radar360-dumper/firmware.bin` because its `project_name` is wrong.
-- Requires `task` and `pio` on `PATH`, plus Python 3. There are no tests. `task check` and `esptool image-info` are the validation steps.
-- After changing patch or check logic, cross-check the image with `esptool image-info` as well as `task check`.
+- Requires `task` and `pio` on `PATH`, plus Python 3. There are no tests. `task validate-dumper-firmware` and `esptool image-info` are the validation steps.
+- After changing patch or validation logic, cross-check the image with `esptool image-info` as well as `task validate-dumper-firmware`.
 
 ## Firmware invariants
 
@@ -20,8 +20,8 @@
 ## Layout and name coupling
 
 - Firmware source is `src/main.cpp`. `scripts/*.py` use only the Python standard library.
-- `Taskfile.yaml` owns common tasks: `build`, `check`, `clean`, `upload`, `download`. There is no `build.sh`.
-- Taskfile env vars are `DUMPER_FIRMWARE`, `INSTALLED_FIRMWARE`, and `RADAR360_AP_IP`. `task upload` defaults to `RADAR360_AP_IP`; override with `RADAR360_IP=... task upload`.
+- `Taskfile.yaml` owns common tasks: `build`, `validate-dumper-firmware`, `clean`, `upload-dumper-firmware`, `download-installed-firmware`, `validate-downloaded-firmware`. There is no `build.sh`.
+- Taskfile env vars are `DUMPER_FIRMWARE`, `INSTALLED_FIRMWARE`, and `RADAR360_AP_IP`. `task upload-dumper-firmware` defaults to `RADAR360_AP_IP`; override with `RADAR360_IP=... task upload-dumper-firmware`.
 - `installed-firmware-radar21en.bin` is hardcoded in `src/main.cpp` as the HTTP route and download filename. Keep `INSTALLED_FIRMWARE` in sync with it.
 - `dumper-firmware-radar21en.bin` is hardcoded in `.github/workflows/build.yaml` artifact paths. Keep `DUMPER_FIRMWARE` in sync with it.
 - `.pio/` and `dist/` are generated and gitignored.
