@@ -45,7 +45,7 @@ curl -H 'Content-Type: application/octet-stream' \
   http://192.168.4.1/api/ota
 ```
 
-The radar reboots into the dumper and starts an open Wi-Fi AP called `Radar360Dumper`.
+Power-cycle the radar once. It boots into the dumper and starts an open Wi-Fi AP called `Radar360Dumper`.
 
 ## Download
 
