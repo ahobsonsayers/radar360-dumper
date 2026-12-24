@@ -4,6 +4,9 @@ Temporary firmware for the GeekMagic Radar 360 (`radar21en`) that lets you downl
 
 Use it to back up the stock firmware before flashing something else, or to recover whatever firmware is installed.
 
+> [!NOTE]
+> GeekMagic now publishes official firmware binaries at [firmware.geekmagic.cc/radar360](https://firmware.geekmagic.cc/radar360/). Therefore this project is no longer really needed, but it was built as a bit of fun and might be useful to others.
+
 ## How it works
 
 The radar has two OTA slots. One holds the firmware it normally runs. The other is spare and used for updates.
