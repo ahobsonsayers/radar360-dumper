@@ -45,7 +45,7 @@ curl -H 'Content-Type: application/octet-stream' \
   http://192.168.4.1/api/ota
 ```
 
-Power-cycle the radar once. It boots into the dumper and starts an open Wi-Fi AP called `Radar360Dumper`.
+Power-cycle the radar once. It boots into the dumper, shows a screen, and starts an open Wi-Fi AP called `Radar360Dumper`.
 
 ## Download
 
@@ -66,11 +66,9 @@ curl -o dist/installed-firmware-radar21en.bin http://192.168.4.1/installed-firmw
 
 Power cycle the radar when you are done.
 
-## References
+## Acknowledgements
 
-Hardware, firmware, and boot details came from these Radar 360 projects:
+The following resources were vital in helping me put this together.
 
 - [Team-Chopper/radar360-firmware-mods](https://github.com/Team-Chopper/radar360-firmware-mods)
 - [jamielovelock/RadarMASH](https://github.com/jamielovelock/RadarMASH)
-
-This dumper is unaffiliated and unendorsed code. It is not copied from either project.

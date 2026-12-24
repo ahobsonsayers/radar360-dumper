@@ -15,7 +15,7 @@
 - Keep `WiFi.persistent(false)` before starting the AP so NVS is not touched.
 - Read the other OTA slot only with `esp_partition_read`. Stream in 4 KB chunks and call `esp_task_wdt_reset()` each chunk.
 - The device has no USB data port. The only entry is stock `POST /api/ota`.
-- Keep it minimal. No display or pin code, no extra libraries beyond the Arduino core, and no permanent AP or stored credentials.
+- Keep it minimal. No pin code, no extra libraries beyond the Arduino core, and no permanent AP or stored credentials. The status screen is a direct-SPI draw with no display library.
 
 ## Layout and name coupling
 
